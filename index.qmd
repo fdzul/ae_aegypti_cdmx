@@ -1,0 +1,196 @@
+---
+title: "Risk of Dengue Transmission in the Metropolitan Area of Mexico City "
+format: 
+  dashboard:
+    nav-buttons: [twitter, github, facebook]
+    logo: https://framework-gb.cdn.gob.mx/gobmx/img/logo_blanco.svg
+theme: custom.scss
+---
+
+
+# [**Casos Importados**]{style="font-size:8pt"}
+
+::: panel-tabset
+
+### [**Habitat Suitability**]{style="color:#990000"}
+
+```{r hs_dengue}
+library(mapgl)
+library(terra)
+library(tidyterra)
+
+pred <- terra::rast("/Users/fdzul/Library/CloudStorage/Dropbox/posdoctorado_INSP/proyectos/risk_zmcdmx_paper/10.output/cluster_analysis/epidemiological_risk.tif") |>
+    dplyr::select(dengue)
+
+aoi <- aeaegypticdmx::aoi
+data <- aeaegypticdmx::ae_aegypti_cdmx
+cdmx <- rgeomex::AGEM_inegi19_mx |>
+    dplyr::filter(CVE_ENT == "09") |>
+    dplyr::select(-NOMGEO)
+
+mapgl::maplibre_view(pred, 
+                     palette = viridis::turbo) |>
+    mapgl::add_continuous_legend(legend_title = "Probabilidad",
+                                 position = "bottom-left",
+                                 values = c(0, 0.25, 0.50, 0.75, 1),
+                                 colors = viridis::turbo(n = 10)) |>
+    mapgl::add_fullscreen_control(position = "top-left") |> 
+    mapgl::add_navigation_control() |>
+    mapgl::add_source("aoi", aoi) |>
+    mapgl::add_layer(id = "aoi_outline",
+                     source = "aoi",
+                     type = "line",
+                     paint = list("line-color" = "blue",
+                                  "line-width" = 1,
+                                  "line-opacity" = 0.8)) |>
+    mapgl::add_source("cdmx", cdmx) |>
+    mapgl::add_layer(id = "cdmx_outline",
+                     source = "cdmx",
+                     type = "line",
+                     paint = list("line-color" = "white",
+                                  "line-width" = 0.5,
+                                  "line-opacity" = 0.8))
+```
+
+:::
+
+
+# [**Aedes aegypti**]{style="font-size:8pt"}
+
+::: panel-tabset
+
+### [**Habitat Suitability**]{style="color:#990000"}
+
+```{r hs_aedes}
+library(mapgl)
+library(terra)
+library(tidyterra)
+
+pred <- terra::rast("/Users/fdzul/Library/CloudStorage/Dropbox/posdoctorado_INSP/proyectos/risk_zmcdmx_paper/10.output/cluster_analysis/epidemiological_risk.tif") |>
+    dplyr::select(aegypti)
+
+aoi <- aeaegypticdmx::aoi
+data <- aeaegypticdmx::ae_aegypti_cdmx
+cdmx <- rgeomex::AGEM_inegi19_mx |>
+    dplyr::filter(CVE_ENT == "09") |>
+    dplyr::select(-NOMGEO)
+
+mapgl::maplibre_view(pred, 
+                     palette = viridis::turbo) |>
+    mapgl::add_continuous_legend(legend_title = "Probabilidad",
+                                 position = "bottom-left",
+                                 values = c(0, 0.25, 0.50, 0.75, 1),
+                                 colors = viridis::turbo(n = 10)) |>
+    mapgl::add_fullscreen_control(position = "top-left") |> 
+    mapgl::add_navigation_control() |>
+    mapgl::add_source("aoi", aoi) |>
+    mapgl::add_layer(id = "aoi_outline",
+                     source = "aoi",
+                     type = "line",
+                     paint = list("line-color" = "blue",
+                                  "line-width" = 1,
+                                  "line-opacity" = 0.8)) |>
+    mapgl::add_source("cdmx", cdmx) |>
+    mapgl::add_layer(id = "cdmx_outline",
+                     source = "cdmx",
+                     type = "line",
+                     paint = list("line-color" = "white",
+                                  "line-width" = 0.5,
+                                  "line-opacity" = 0.8))
+```
+
+
+:::
+
+
+
+# [**Escenarios Epemiológicos**]{style="font-size:8pt"}
+
+::: panel-tabset
+
+### [**Mapa de Riesgo**]{style="color:#990000"}
+
+```{r}
+
+library(mapgl)
+library(terra)
+library(tidyterra)
+library(RColorBrewer)
+
+risk <- terra::rast("/Users/fdzul/Library/CloudStorage/Dropbox/posdoctorado_INSP/proyectos/risk_zmcdmx_paper/10.output/cluster_analysis/epidemiological_risk.tif") |>
+    dplyr::select(risk) 
+
+
+#levels(risk$risk)
+
+aoi <- aeaegypticdmx::aoi
+data <- aeaegypticdmx::ae_aegypti_cdmx
+cdmx <- rgeomex::AGEM_inegi19_mx |>
+    dplyr::filter(CVE_ENT == "09") |>
+    dplyr::select(-NOMGEO)
+library(terra)
+library(leaflet)
+library(sf)
+
+colores_hex <- c("#BD0026", "#FEB24C", "#FED976", "#6BAE6B", "#2C7A3E")
+niveles     <- c("Very High", "High", "Mid", "Low", "Very Low")
+
+# Paleta categórica por valor numérico 1–5
+pal <- colorFactor(
+    palette = colores_hex,
+    levels  = 1:5,
+    na.color = "transparent"
+)
+
+risk <- terra::mask(risk,
+                    mask = aoi)
+leaflet() |>
+    addProviderTiles(providers$CartoDB.Positron) |>
+    
+    # Raster de riesgo
+    addRasterImage(
+        x       = risk,
+        colors  = pal,
+        opacity = 0.8,
+        #na.color = "transparent",
+        group   = "Risk"
+    ) |>
+    
+    # AOI outline
+    addPolylines(
+        data        = aoi,
+        color       = "blue",
+        weight      = 1,
+        opacity     = 0.01,
+        group       = "AOI"
+    ) |>
+    
+    # CDMX outline
+    addPolylines(
+        data        = cdmx,
+        color       = "white",
+        weight      = 0.5,
+        opacity     = 0.8,
+        group       = "CDMX"
+    ) |>
+    
+    # Leyenda
+    addLegend(
+        position = "bottomleft",
+        colors   = colores_hex,
+        labels   = niveles,
+        title    = "Risk",
+        opacity  = 0.8
+    ) |>
+    
+    # Fullscreen (requiere leaflet.extras)
+    leaflet.extras::addFullscreenControl(position = "topleft") |>
+    
+    # Escala
+    addScaleBar(position = "bottomright")
+
+```
+
+
+:::
+

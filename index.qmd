@@ -106,7 +106,7 @@ mapgl::maplibre_view(pred,
 
 
 
-# [**Escenarios Epemiológicos**]{style="font-size:8pt"}
+# [**Escenarios Epidemiológicos**]{style="font-size:8pt"}
 
 ::: panel-tabset
 

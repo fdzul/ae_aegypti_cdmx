@@ -18,8 +18,9 @@ theme: custom.scss
 library(mapgl)
 library(terra)
 library(tidyterra)
-pred <- terra::rast("~/Desktop/qmd_casos/dengue_consenso_scv5.tif")
-aoi <- aeaegypticdmx::aoi
+#pred <- terra::rast("~/Desktop/qmd_casos/dengue_consenso_scv5.tif")
+pred <- dengueriskcdmx::ae_raster(layer = "dengue")
+aoi <- dengueriskcdmx::aoi
 data <- aeaegypticdmx::ae_aegypti_cdmx
 cdmx <- rgeomex::AGEM_inegi19_mx |>
     dplyr::filter(CVE_ENT == "09") |>
@@ -66,9 +67,10 @@ mapgl::maplibre_view(pred,
 library(mapgl)
 library(terra)
 library(tidyterra)
-pred <- terra::rast("/Users/fdzul/Desktop/tablero_tifs/aedes_scv5.tif")
+#pred <- terra::rast("/Users/fdzul/Desktop/tablero_tifs/aedes_scv5.tif")
+pred <- dengueriskcdmx::ae_raster(layer = "aedes")
 
-aoi <- aeaegypticdmx::aoi
+aoi <- dengueriskcdmx::aoi
 data <- aeaegypticdmx::ae_aegypti_cdmx
 cdmx <- rgeomex::AGEM_inegi19_mx |>
     dplyr::filter(CVE_ENT == "09") |>
@@ -116,27 +118,37 @@ mapgl::maplibre_view(pred,
 library(mapgl)
 library(terra)
 library(tidyterra)
-##
-risk <- terra::rast("/Users/fdzul/Desktop/tablero_tifs/epidemiological_risk_consenso_scv5.tif") |>
+
+## raster de riesgo
+risk <- dengueriskcdmx::ae_raster(layer = "risk") |>
     dplyr::select(risk)
 
-##
-aoi  <- aeaegypticdmx::aoi
-cdmx <- rgeomex::AGEM_inegi19_mx |>
-    dplyr::filter(CVE_ENT == "09") |>
-    dplyr::select(-NOMGEO)
-###
+## AOI y municipios
+aoi  <- dengueriskcdmx::aoi
+cdmx <- rgeomex::AGEM_inegi19_mx[aoi, ]
+
+## paleta y niveles
 colores_hex <- c("#BD0026", "#FEB24C", "#FED976", "#6BAE6B", "#2C7A3E")
 niveles     <- c("Very High", "High", "Mid", "Low", "Very Low")
-##
-# valores numéricos 1-5 (1 = Very High ... 5 = Very Low), sin etiquetas
+
+## verificar códigos antes de quitar niveles (1 = Very High ... 5 = Very Low)#print(terra::cats(risk))
 levels(risk) <- NULL
-risk <- terra::mask(risk, mask = aoi)
-###
-# tabla de riesgo: área y población (Censo 2020, ITER)
+
+## recortar + enmascarar en un paso
+aoi_v <- terra::vect(aoi) |> terra::project(terra::crs(risk))
+risk  <- terra::crop(risk, aoi_v, mask = TRUE)
+stopifnot(all(terra::unique(risk)[[1]] %in% 1:5))
+
+## tabla de colores fija: cada valor -> su color
+terra::coltab(risk) <- data.frame(value = 1:5, col = colores_hex)
+
+## formato numérico
+f1 <- function(x, d = 1) formatC(x, format = "f", digits = d, big.mark = ",")
+
+#### Tabla 1: área y población (Censo 2020, ITER) ####
 tab <- data.frame(
-    nivel    = c("Very High", "High", "Mid", "Low", "Very Low"),
-    color    = c("#BD0026", "#FEB24C", "#FED976", "#6BAE6B", "#2C7A3E"),
+    nivel    = niveles,
+    color    = colores_hex,
     km2      = c(170.5, 676.9, 210.1, 161.6, 873.8),
     pct_area = c(8.1, 32.3, 10.0, 7.7, 41.8),
     hab_M    = c(2.69, 9.66, 2.06, 1.26, 4.09),
@@ -145,10 +157,11 @@ tab <- data.frame(
 filas <- paste0(
     "<tr><td style='padding:2px 6px;'><span style='display:inline-block;width:10px;height:10px;background:",
     tab$color, ";margin-right:5px;'></span>", tab$nivel, "</td>",
-    "<td style='text-align:right;padding:2px 6px;'>", formatC(tab$km2, format = "f", digits = 1, big.mark = ","), "</td>",
-    "<td style='text-align:right;padding:2px 6px;'>", tab$pct_area, "</td>",
-    "<td style='text-align:right;padding:2px 6px;'>", formatC(tab$hab_M, format = "f", digits = 2), "</td>",
-    "<td style='text-align:right;padding:2px 6px;'>", tab$pct_pob, "</td></tr>", collapse = "")
+    "<td style='text-align:right;padding:2px 6px;'>", f1(tab$km2), "</td>",
+    "<td style='text-align:right;padding:2px 6px;'>", f1(tab$pct_area), "</td>",
+    "<td style='text-align:right;padding:2px 6px;'>", f1(tab$hab_M, 2), "</td>",
+    "<td style='text-align:right;padding:2px 6px;'>", f1(tab$pct_pob), "</td></tr>",
+    collapse = "")
 
 tabla_html <- paste0(
     "<details open style='background:rgba(255,255,255,0.92);padding:5px 7px;border-radius:6px;",
@@ -160,17 +173,62 @@ tabla_html <- paste0(
     "<th style='padding:1px 4px;'>Pop. (M)</th><th style='padding:1px 4px;'>% pop.</th></tr>",
     filas,
     "<tr style='border-top:1px solid #999;'><td style='padding:1px 4px;'><b>Total</b></td>",
-    "<td style='text-align:right;padding:1px 4px;'>2,092.9</td><td style='text-align:right;padding:1px 4px;'>100</td>",
-    "<td style='text-align:right;padding:1px 4px;'>19.76</td><td style='text-align:right;padding:1px 4px;'>100</td></tr>",
+    "<td style='text-align:right;padding:1px 4px;'>", f1(sum(tab$km2)), "</td>",
+    "<td style='text-align:right;padding:1px 4px;'>100</td>",
+    "<td style='text-align:right;padding:1px 4px;'>", f1(sum(tab$hab_M), 2), "</td>",
+    "<td style='text-align:right;padding:1px 4px;'>100</td></tr>",
     "</table><div style='font-size:8px;color:#555;margin-top:3px;'>Population: 2020 Census (INEGI, ITER)</div></details>")
 
-###
-mapgl::maplibre_view(risk,
-                     palette = grDevices::colorRampPalette(colores_hex)) |>
+#### Tabla 2: nivel predominante por municipio ####
+moda <- function(x, ...) {
+    x <- x[!is.na(x)]
+    if (length(x) == 0) return(NA_real_)
+    as.numeric(names(which.max(table(x))))
+}
+
+cdmx_v <- terra::vect(cdmx) |> terra::project(terra::crs(risk))
+ext    <- terra::extract(risk, cdmx_v, fun = moda)
+
+mun <- sf::st_drop_geometry(cdmx) |>
+    dplyr::mutate(val    = ext$risk,
+                  level  = ifelse(is.na(val), "No data", niveles[val]),
+                  color  = ifelse(is.na(val), "#CCCCCC", colores_hex[val]),
+                  estado = dplyr::recode(CVE_ENT,
+                                         "09" = "Ciudad de México",
+                                         "15" = "México")) |>
+    dplyr::arrange(val, NOMGEO)
+
+th <- "padding:1px 4px;text-align:left;position:sticky;top:0;background:#fff;"
+
+filas_mun <- paste0(
+    "<tr><td style='padding:1px 4px;white-space:nowrap;'>",
+    "<span style='display:inline-block;width:10px;height:10px;background:",
+    mun$color, ";margin-right:5px;'></span>", mun$level, "</td>",
+    "<td style='padding:1px 4px;'>", mun$CVEGEO, "</td>",
+    "<td style='padding:1px 4px;'>", mun$estado, "</td>",
+    "<td style='padding:1px 4px;'>", mun$NOMGEO, "</td></tr>",
+    collapse = "")
+
+tabla_mun_html <- paste0(
+    "<details style='background:rgba(255,255,255,0.92);padding:5px 7px;border-radius:6px;",
+    "font-family:sans-serif;font-size:10px;box-shadow:0 1px 4px rgba(0,0,0,.3);'>",
+    "<summary style='cursor:pointer;font-weight:bold;'>Risk level by municipality</summary>",
+    "<div style='max-height:300px;overflow-y:auto;margin-top:4px;'>",
+    "<table style='border-collapse:collapse;'>",
+    "<tr style='border-bottom:1px solid #999;'>",
+    "<th style='", th, "'>Level</th><th style='", th, "'>CVEGEO</th>",
+    "<th style='", th, "'>State</th><th style='", th, "'>Municipality</th></tr>",
+    filas_mun,
+    "</table></div>",
+    "<div style='font-size:8px;color:#555;margin-top:3px;'>Level: predominant class (mode of pixels within the AOI)</div>",
+    "</details>")
+
+#### Mapa ####
+mapgl::maplibre_view(risk) |>
     mapgl::add_categorical_legend(legend_title = "Risk",
                                   values = niveles,
                                   colors = colores_hex,
-                                  position = "bottom-left",
+                                  position = "bottom-right",
                                   draggable = TRUE) |>
     mapgl::add_source("aoi", aoi) |>
     mapgl::add_layer(id = "aoi_outline",
@@ -183,14 +241,16 @@ mapgl::maplibre_view(risk,
     mapgl::add_layer(id = "cdmx_outline",
                      source = "cdmx",
                      type = "line",
-                     paint = list("line-color" = "white",
+                     paint = list("line-color" = "#444444",
                                   "line-width" = 0.5,
                                   "line-opacity" = 0.8)) |>
     mapgl::add_fullscreen_control(position = "top-left") |>
     mapgl::add_navigation_control() |>
     mapgl::add_globe_control() |>
     mapgl::add_scale_control() |>
-    mapgl::add_control(html = tabla_html, position = "top-right")
+    mapgl::add_control(html = tabla_html,     position = "top-right", id = "tabla_area_pob") |>
+    mapgl::add_control(html = tabla_mun_html, position = "top-left",  id = "tabla_municipios")
+
 ```
 
 

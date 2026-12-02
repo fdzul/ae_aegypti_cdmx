@@ -1,0 +1,39 @@
+cff-version: 1.2.0
+message: "If you use this dashboard, please cite it using these metadata."
+type: software
+title: "Dengue transmission risk map of the Mexico City Metropolitan Area: interactive dashboard"
+version: 1.0.0
+date-released: "2026-12-02"
+license: MIT
+repository-code: "https://github.com/fdzul/ae_aegypti_cdmx"
+url: "https://eclectic-alfajores-088839.netlify.app"
+authors:
+  - family-names: "Dzul Manzanilla"
+    given-names: "Felipe Antonio"
+    affiliation: "Centro de Investigación en Sistemas de Salud, Instituto Nacional de Salud Pública, Cuernavaca, Morelos, México"
+    orcid: "https://orcid.org/0000-0002-2085-9141"
+  - family-names: "Correa-Morales"
+    given-names: "Fabian"
+    affiliation: "Centro Nacional de Programas Preventivos y Control de Enfermedades, Ciudad de México, México"
+    orcid: "https://orcid.org/0000-0002-6193-1242"
+  - family-names: "Huerta"
+    given-names: "Heron"
+    affiliation: "Instituto de Diagnóstico y Referencia Epidemiológicos Dr. Manuel Martínez Báez, Ciudad de México, México"
+    orcid: "https://orcid.org/0000-0002-7935-9758"
+  - family-names: "Mejía-Guevara"
+    given-names: "María D."
+    affiliation: "Servicios de Salud Pública de la Ciudad de México, Ciudad de México, México"
+  - family-names: "Gómez-Dantés"
+    given-names: "Héctor"
+    affiliation: "Centro de Investigación en Sistemas de Salud, Instituto Nacional de Salud Pública, Cuernavaca, Morelos, México"
+    orcid: "https://orcid.org/0000-0002-2025-3641"
+  - family-names: "Dávalos Becerril"
+    given-names: "Eduardo"
+    affiliation: "Centro Nacional de Programas Preventivos y Control de Enfermedades, Ciudad de México, México"
+    orcid: "https://orcid.org/0009-0005-6540-8626"
+keywords:
+  - dengue
+  - Aedes aegypti
+  - risk map
+  - dashboard
+  - Mexico City

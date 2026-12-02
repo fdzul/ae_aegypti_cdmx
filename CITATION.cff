@@ -3,6 +3,7 @@ message: "If you use this dashboard, please cite it using these metadata."
 type: software
 title: "Dengue transmission risk map of the Mexico City Metropolitan Area: interactive dashboard"
 version: 1.0.0
+doi: 10.5281/zenodo.24753236
 date-released: "2026-12-02"
 license: MIT
 repository-code: "https://github.com/fdzul/ae_aegypti_cdmx"

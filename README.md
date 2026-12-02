@@ -1,5 +1,7 @@
 # Dengue transmission risk map of the Mexico City Metropolitan Area: interactive dashboard
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24753236.svg)](https://doi.org/10.5281/zenodo.24753236)
+
 Interactive dashboard (Quarto) with the probability maps of *Aedes aegypti* occurrence and of confirmed imported dengue cases, and the five-level epidemiological risk map, for the Mexico City Metropolitan Area. It accompanies the article **Risk Map of Dengue Transmission in the Metropolitan Area of Mexico City**.
 
 **Live dashboard:** <https://eclectic-alfajores-088839.netlify.app>
@@ -16,7 +18,7 @@ The maps derive from the consensus (mean of the probabilities) of Random Forest,
 
 ## Citation
 
-See `CITATION.cff` (GitHub: *Cite this repository*).
+Software DOI (all versions): [10.5281/zenodo.24753236](https://doi.org/10.5281/zenodo.24753236). See also `CITATION.cff` (GitHub: *Cite this repository*).
 
 ## License
 

@@ -2,7 +2,7 @@
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24753236.svg)](https://doi.org/10.5281/zenodo.24753236)
 
-Interactive dashboard (Quarto) with the probability maps of *Aedes aegypti* occurrence and of confirmed imported dengue cases, and the five-level epidemiological risk map, for the Mexico City Metropolitan Area. It accompanies the article **Risk Map of Dengue Transmission in the Metropolitan Area of Mexico City**.
+Interactive dashboard (Quarto) with the probability maps of *Aedes aegypti* occurrence and of confirmed imported dengue cases, and the five-level epidemiological risk map, for the Mexico City Metropolitan Area. It accompanies the article **Mapping the Potential Risk of Dengue Transmission in the Metropolitan Area of Mexico City**.
 
 **Live dashboard:** <https://eclectic-alfajores-088839.netlify.app>
 

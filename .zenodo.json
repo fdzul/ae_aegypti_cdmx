@@ -1,7 +1,7 @@
 {
   "title": "Interactive Dashboard for Mapping the Potential Risk of Dengue Transmission in the Metropolitan Area of Mexico City",
   "upload_type": "software",
-  "description": "<p>Interactive dashboard (Quarto) that displays the probability maps of <em>Aedes aegypti</em> occurrence and of confirmed imported dengue cases, and the five-level epidemiological risk map, for the Mexico City Metropolitan Area. It accompanies the article <em>Risk Map of Dengue Transmission in the Metropolitan Area of Mexico City</em>. The maps derive from the consensus (mean of the probabilities) of Random Forest, LightGBM and XGBoost models; the rasters and the code of the workflow are in the dengueriskcdmx package. Live version: https://eclectic-alfajores-088839.netlify.app.</p>",
+  "description": "<p>Interactive dashboard (Quarto) that displays the probability maps of <em>Aedes aegypti</em> occurrence and of confirmed imported dengue cases, and the five-level epidemiological risk map, for the Mexico City Metropolitan Area. It accompanies the article <em>Mapping the Potential Risk of Dengue Transmission in the Metropolitan Area of Mexico City</em>. The maps derive from the consensus (mean of the probabilities) of Random Forest, LightGBM and XGBoost models; the rasters and the code of the workflow are in the dengueriskcdmx package. Live version: https://eclectic-alfajores-088839.netlify.app.</p>",
   "creators": [
     {
       "name": "Dzul Manzanilla, Felipe Antonio",

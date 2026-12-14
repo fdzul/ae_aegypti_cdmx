@@ -1,4 +1,4 @@
-# Dengue transmission risk map of the Mexico City Metropolitan Area: interactive dashboard
+# Interactive Dashboard for Mapping the Potential Risk of Dengue Transmission in the Metropolitan Area of Mexico City
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24753236.svg)](https://doi.org/10.5281/zenodo.24753236)
 
